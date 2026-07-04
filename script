@@ -1,0 +1,335 @@
+// ===============================
+// BlushBites Recipe Database
+// ===============================
+// NOTE: Right now every recipe below is tagged goal:"weight-loss".
+// The site's UI (quiz, goal-picker pages) also offers "muscle-gain"
+// and "treat" as goals, but there's no recipe data for those yet,
+// so those paths will currently show "no recipes found". Add more
+// recipe objects with goal:"muscle-gain" / goal:"treat" to fill them in.
+ 
+const recipes = [
+    {
+        id: 1,
+        goal: "weight-loss",
+        meal: "snack",
+        name: "Greek Yogurt Berry Cup",
+        image: "images/greek-yogurt-berry-cup.jpg",
+        description: "Creamy Greek yogurt with strawberries, blueberries and crunchy granola.",
+        prepTime: "10 min",
+        time: 10,
+        difficulty: "Easy"
+    },
+    {
+        id: 2,
+        goal: "weight-loss",
+        meal: "snack",
+        name: "Cottage Cheese Toast",
+        image: "images/cottage-toast.jpg",
+        description: "Wholegrain toast topped with cottage cheese and tomatoes.",
+        prepTime: "8 min",
+        time: 8,
+        difficulty: "Easy"
+    },
+    {
+        id: 3,
+        goal: "weight-loss",
+        meal: "snack",
+        name: "Apple Protein Bites",
+        image: "images/apple-bites.jpg",
+        description: "Apple slices with peanut butter and chia seeds.",
+        prepTime: "5 min",
+        time: 5,
+        difficulty: "Easy"
+    },
+    {
+        id: 4,
+        goal: "weight-loss",
+        meal: "dessert",
+        name: "Protein Chocolate Mousse",
+        image: "images/protein-mousse.jpg",
+        description: "Rich chocolate mousse packed with protein.",
+        prepTime: "15 min",
+        time: 15,
+        difficulty: "Easy"
+    },
+    {
+        id: 5,
+        goal: "weight-loss",
+        meal: "dessert",
+        name: "Strawberry Frozen Yogurt",
+        image: "images/frozen-yogurt.jpg",
+        description: "Refreshing homemade frozen yogurt.",
+        prepTime: "10 min",
+        time: 10,
+        difficulty: "Easy"
+    },
+    {
+        id: 6,
+        goal: "weight-loss",
+        meal: "dessert",
+        name: "Berry Chia Pudding",
+        image: "images/chia-pudding.jpg",
+        description: "Creamy chia pudding with berries.",
+        prepTime: "10 min",
+        time: 10,
+        difficulty: "Easy"
+    },
+    {
+        id: 7,
+        goal: "weight-loss",
+        meal: "drink",
+        name: "Green Detox Smoothie",
+        image: "images/green-smoothie.jpg",
+        description: "Spinach, kiwi and banana smoothie.",
+        prepTime: "5 min",
+        time: 5,
+        difficulty: "Easy"
+    },
+    {
+        id: 8,
+        goal: "weight-loss",
+        meal: "drink",
+        name: "Berry Protein Shake",
+        image: "images/berry-shake.jpg",
+        description: "High protein berry smoothie.",
+        prepTime: "5 min",
+        time: 5,
+        difficulty: "Easy"
+    },
+    {
+        id: 9,
+        goal: "weight-loss",
+        meal: "drink",
+        name: "Mango Smoothie",
+        image: "images/mango-smoothie.jpg",
+        description: "Fresh mango blended with yogurt.",
+        prepTime: "6 min",
+        time: 6,
+        difficulty: "Easy"
+    }
+];
+ 
+// ===============================
+// Dark Mode Toggle (all pages)
+// ===============================
+(function setupDarkMode() {
+    const darkModeBtn = document.getElementById("darkModeBtn");
+    if (!darkModeBtn) return;
+ 
+    if (localStorage.getItem("blushbites-dark") === "true") {
+        document.body.classList.add("dark-mode");
+        darkModeBtn.textContent = "☀️";
+    }
+ 
+    darkModeBtn.addEventListener("click", function () {
+        const isDark = document.body.classList.toggle("dark-mode");
+        darkModeBtn.textContent = isDark ? "☀️" : "🌙";
+        localStorage.setItem("blushbites-dark", isDark);
+    });
+})();
+ 
+// ===============================
+// Goal Finder Quiz (index.html)
+// ===============================
+(function setupQuiz() {
+    const button = document.getElementById("findRecipe");
+    if (!button) return;
+ 
+    button.addEventListener("click", function () {
+        const goal = document.getElementById("goal").value;
+        const meal = document.getElementById("meal").value;
+        const time = parseInt(document.getElementById("time").value, 10);
+ 
+        const recipe = recipes.find(function (item) {
+            return item.goal === goal &&
+                   item.meal === meal &&
+                   item.time <= time;
+        });
+ 
+        if (recipe) {
+            const toast = document.createElement("div");
+            toast.innerHTML = "🍓 We recommend <b>" + recipe.name + "</b>";
+            toast.className = "toast";
+            document.body.appendChild(toast);
+ 
+            setTimeout(function () {
+                toast.remove();
+            }, 3000);
+        } else {
+            alert("Sorry! We couldn't find a recipe matching those choices.");
+        }
+    });
+})();
+ 
+// ===============================
+// Random Recipe Button (index.html)
+// ===============================
+(function setupRandomRecipe() {
+    const randomButton = document.getElementById("randomRecipe");
+    if (!randomButton) return;
+ 
+    randomButton.addEventListener("click", function () {
+        if (!recipes || recipes.length === 0) {
+            alert("No recipes found!");
+            return;
+        }
+ 
+        const random = recipes[Math.floor(Math.random() * recipes.length)];
+ 
+        const message =
+            "🍓 " + random.name + "\n\n" +
+            "📝 " + (random.description || "No description available") + "\n\n" +
+            "⏱ Prep Time: " + (random.prepTime || "N/A") + "\n" +
+            "🔥 Difficulty: " + (random.difficulty || "N/A");
+ 
+        alert(message);
+    });
+})();
+ 
+// ===============================
+// Home Page Recipe Preview (index.html #recipeContainer)
+// ===============================
+function displayRecipes() {
+    const container = document.getElementById("recipeContainer");
+    if (!container) return;
+ 
+    container.innerHTML = "";
+ 
+    recipes.forEach(function (recipe) {
+        const card = document.createElement("div");
+        card.classList.add("recipe-card");
+ 
+        card.innerHTML =
+            "<h3>" + recipe.name + "</h3>" +
+            "<p>🍽 " + recipe.meal + "</p>" +
+            "<p>🎯 " + recipe.goal + "</p>" +
+            "<p>⏱ " + recipe.prepTime + "</p>";
+ 
+        container.appendChild(card);
+    });
+}
+ 
+// ===============================
+// Recipe List Page (recipes.html / recipe-list.html #recipeGrid)
+// ===============================
+function loadRecipeCards() {
+    const grid = document.getElementById("recipeGrid");
+    if (!grid) return;
+ 
+    const params = new URLSearchParams(window.location.search);
+    const meal = params.get("meal");
+    const goal = params.get("goal");
+ 
+    // Filter by whichever params are actually present in the URL,
+    // so links that only pass "meal" (or only "goal") still work.
+    const filteredRecipes = recipes.filter(function (recipe) {
+        const matchesMeal = !meal || recipe.meal === meal;
+        const matchesGoal = !goal || recipe.goal === goal;
+        return matchesMeal && matchesGoal;
+    });
+ 
+    grid.innerHTML = "";
+ 
+    if (filteredRecipes.length === 0) {
+        grid.innerHTML =
+            "<h2>No recipes found 😢</h2><p>Try another category or goal.</p>";
+        return;
+    }
+ 
+    filteredRecipes.forEach(function (recipe) {
+        const card = document.createElement("div");
+        card.className = "recipe-card";
+ 
+        card.innerHTML =
+            '<img src="' + (recipe.image || "images/hero.jpg") + '" alt="' + recipe.name + '">' +
+            '<div class="recipe-info">' +
+                "<h3>" + recipe.name + "</h3>" +
+                "<p>" + (recipe.description || "Delicious recipe waiting for you!") + "</p>" +
+                "<p>⏱ " + recipe.prepTime + "</p>" +
+                "<p>⭐ " + recipe.difficulty + "</p>" +
+                '<a href="recipe.html?id=' + recipe.id + '" class="primary-btn">View Recipe →</a>' +
+            "</div>";
+ 
+        grid.appendChild(card);
+    });
+}
+ 
+// ===============================
+// Recipe Details Page (recipe.html #recipeDetails)
+// ===============================
+function loadRecipeDetails() {
+    const container = document.getElementById("recipeDetails");
+    if (!container) return;
+ 
+    const params = new URLSearchParams(window.location.search);
+    const id = parseInt(params.get("id"), 10);
+ 
+    const recipe = recipes.find(function (item) {
+        return item.id === id;
+    });
+ 
+    if (!recipe) {
+        container.innerHTML = "<h2>Recipe not found 😢</h2>";
+        return;
+    }
+ 
+    container.innerHTML =
+        '<div class="recipe-detail-card">' +
+            '<img class="recipe-detail-image" src="' + (recipe.image || "images/hero.jpg") + '" alt="' + recipe.name + '">' +
+            '<div class="recipe-detail-content">' +
+                "<h1>" + recipe.name + "</h1>" +
+                "<p>" + (recipe.description || "") + "</p>" +
+                "<p>⏱ Prep Time: " + recipe.prepTime + "</p>" +
+                "<p>⭐ Difficulty: " + recipe.difficulty + "</p>" +
+            "</div>" +
+        "</div>";
+}
+ 
+// ===============================
+// Meal / Goal picker helpers (used by inline choose-page scripts)
+// ===============================
+function openMealSelector() {
+    const container = document.getElementById("recipeContainer");
+    if (!container) return;
+ 
+    container.innerHTML =
+        '<div class="center-screen">' +
+            "<h2>🍓 What are you feeling like today?</h2>" +
+            '<div class="options">' +
+                '<button onclick="selectMeal(\'drink\')">🥤 Drink</button>' +
+                '<button onclick="selectMeal(\'snack\')">🥪 Snack</button>' +
+                '<button onclick="selectMeal(\'dessert\')">🍰 Dessert</button>' +
+            "</div>" +
+        "</div>";
+}
+ 
+function selectMeal(meal) {
+    window.currentMeal = meal;
+ 
+    const container = document.getElementById("recipeContainer");
+    if (!container) return;
+ 
+    container.innerHTML =
+        '<div class="center-screen">' +
+            "<h2>💪 What is your goal?</h2>" +
+            '<div class="options">' +
+                '<button onclick="selectGoal(\'weight-loss\')">🥗 Low Cal + High Protein</button>' +
+                '<button onclick="selectGoal(\'muscle-gain\')">💪 High Cal + High Protein</button>' +
+                '<button onclick="selectGoal(\'treat\')">🍫 Treat Yourself</button>' +
+            "</div>" +
+        "</div>";
+}
+ 
+function selectGoal(goal) {
+    window.location.href = "recipe-list.html?meal=" + (window.currentMeal || "") + "&goal=" + goal;
+}
+ 
+// ===============================
+// Run the right initializer for whichever page we're on
+// ===============================
+window.addEventListener("DOMContentLoaded", function () {
+    displayRecipes();
+    loadRecipeCards();
+    loadRecipeDetails();
+});
+ 
